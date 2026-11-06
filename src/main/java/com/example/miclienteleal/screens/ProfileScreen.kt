@@ -60,7 +60,8 @@ import res.drawable.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
-    onEditProfileClick: () -> Unit,
+    // Added default value = {} so Compose Preview can instantiate ProfileScreen without throwing NPE
+    onEditProfileClick: () -> Unit = {},
     currentTheme: ThemeMode = ThemeMode.SYSTEM,
     onThemeChange: (ThemeMode) -> Unit = {}
 ) {

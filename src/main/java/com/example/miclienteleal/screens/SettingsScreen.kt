@@ -45,14 +45,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.miclienteleal.destinations
 import com.example.miclienteleal.ui.theme.ThemeMode
 
 @Preview (showBackground = true)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+
     currentTheme: ThemeMode = ThemeMode.SYSTEM,
-    onThemeChange: (ThemeMode) -> Unit = {}
+    onThemeChange: (ThemeMode) -> Unit = {},
+    onNavigate: (String) -> Unit
 ) {
     var showThemeDialog by remember { mutableStateOf(false) }
 
@@ -102,7 +105,9 @@ fun SettingsScreen(
                         icon = Icons.Default.AccountBox,
                         title = "Tu información",
                         value = "Editar",
-                        onClick = { }
+                        onClick = {
+                            onNavigate(destinations.MODIFY_PROFILE)
+                        }
                     )
                 }
             }
@@ -144,7 +149,7 @@ fun SettingsScreen(
                     AndroidInfoTile(
                         icon = Icons.Default.Translate,
                         title = "Cambiar idioma",
-                        value = "Selecciona tu idioma preferidoß",
+                        value = "Selecciona tu idioma preferido",
                         onClick = { }
                     )
 
