@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Titles -->
+    <string name="app_name">Mis puntos de lealtad</string>
+    <string name="title_home">Inicio</string>
+    <string name="title_Login">Iniciar Sesión</string>
+    <string name="title_map">Mapa</string>
+    <string name="title_EditProf">Editar Perfil</string>
+    <string name="title_profile">Perfil</string>
+    <string name="title_feedback">Comentarios</string>
+    <string name="title_settings">Ajustes</string>
+    <string name="title_about">Acerca de</string>
+
+    <!-- ***************************************************************************************** -->
+    <!-- System Buttons -->
+    <string name="btn_home">Inicio</string>
+    <string name="btn_account">Mi cuenta</string>
+    <string name="btn_map">Mapa</string>
+    <string name="btn_feedback">Envia tus comentarios</string>
+    <string name="btn_settings">Ajustes</string>
+    <string name="btn_cancel">Atrás</string>
+    <string name="btn_cancel1">Cancelar</string>
+    <string name="btn_save">Guardar</string>
+    <string name="btn_ok">Aceptar</string>
+    <string name="btn_edit">Editar</string>
+    <string name="btn_viewmore">Ver más</string>
+
+    <!-- ***************************************************************************************** -->
+    <!--    Settings Screen translations-->
+    <!--    Profile section     -->
+    <string name="sect_profile">Perfil</string>
+    <string name="profile">Tu Perfil</string>
+    <string name="info_profile">Que quieres ver en tu página "Perfil"</string>
+    <string name="your_info">Mi Cuenta</string>
+    <string name="info_yourInfo">Editar tu información"</string>
+
+    <!-- ***************************************************************************************** -->
+    <!--    Appeareance section     -->
+    <string name="sect_appeareance">Apariencia</string>
+    <string name="change_theme">Cambiar tema</string>
+    <string name="select_theme">Usar el tema</string>
+    <!-- || -->
+    <!-- Theme names -->
+    <string name="change_language">Cambiar idioma</string>
+    <string name="info_language">Cambia el idioma de tu app</string>
+    <string name="theme_light">Sonrisa del Sol (Claro)</string>
+    <string name="theme_day">Sombra del ocaso (Atardecer)</string>
+    <string name="theme_night">Luz de luna (Oscuro)</string>
+    <string name="theme_system1">Ritmo Natural (Sistema)</string>
+    <string name="theme_system2">Baile del sol (Dinámico)</string>
+    <!-- Languaje names -->
+    <string name="select_language">Selecciona tu idioma</string>
+    <string name="lang_sp">Español (Por defecto)</string>
+    <string name="lang_en">English</string>
+    <!-- Animations -->
+    <string name="movement">Animaciones</string>
+    <string name="info_movement">Activa o desactiva las animaciones</string>
+    <string name="star_seal">Indicador o sello</string>
+    <string name="info_seal">Selecciona tu sello de visita</string>
+
+    <!-- ***************************************************************************************** -->
+    <!--    Sounds section      -->
+    <string name="sect_sounds">Sonidos</string>
+    <string name="notifications">Sonidos</string>
+    <string name="info_noti">Activa o desactiva las notificaciones</string>
+
+    <!-- ***************************************************************************************** -->
+    <!--    Accesibility section    -->
+    <string name="sect_accesibility">Accesibilidad</string>
+    <string name="contrast">Contraste</string>
+    <string name="info_contrast">Temas de alto contraste</string>
+    <string name="zoom">Ampliación y Zoom</string>
+    <string name="info_zoom">Activa o desactiva el zoom</string>
+    <string name="daltonism">Daltonismo</string>
+    <string name="info_daltonism">Temas para personas con daltonismo</string>
+
+    <!-- ***************************************************************************************** -->
+    <!--    Others section      -->
+    <string name="sect_more">Más</string>
+    <string name="more_info">Acerca de</string>
+    <string name="info_more_info">Conoce más sobre esta app</string>
+
+    <!-- ***************************************************************************************** -->
+    <!-- ***************************************************************************************** -->
+    <!--    Profile and Edit Profile Screens Translations    -->
+    <!-- Profile -->
+    <string name="usr_points">puntos</string>
+    <string name="usr_since">Usuario desde</string>
+    <string name="usr_email">Correo electrónico</string>
+    <string name="btn_chnpassword">Cambiar contraseña</string>
+    <!-- Edit profile -->
+    <string name="block1">Los cambios siempre son buenos. Todos los campos serán requeridos.</string>
+    <string name="edit_name">Nombre(s)</string>
+    <string name="edit_lastname">Apellidos</string>
+    <string name="edit_birthday">Fecha de nacimiento</string>
+    <string name="edit_state">Estado</string>
+    <string name="edit_phonenumber">Teléfono</string>
+    <string name="edit_aboutme">Sobre mí</string>
+
+    <!-- ***************************************************************************************** -->
+    <!-- ***************************************************************************************** -->
+    <!--    Feedback Screen Translations    -->
+    <string name="fd_write">Escribe tus comentarios</string>
+    <string name="fd_option">Quiero compartir</string>
+    <string name="fd_openstore">Envía tu opinión en Store</string>
+    <string name="fd_infostore">Abre la tienda, puntúa y comparte tu opinión</string>
+    <string name="fd_openlink">¿Te gusta mi app?</string>
+    <string name="fd_infolink">Sígueme y conoce mis siguientes proyectos</string>
+    <!-- Options -->
+    <string name="op_select">Selecciona una opción...</string>
+    <string name="op_opgen">Una opinión general</string>
+    <string name="op_opsuggest">Una sugerencia</string>
+    <string name="op_opprob">Un problema</string>
+
+    <!-- ***************************************************************************************** -->
+    <!-- ***************************************************************************************** -->
+    <!--    About Screen Translations    -->
+    <string name="info_legal">Lee la información legal</string>
+    <string name="btn_getupdates">Buscar actualizaciones</string>
+    <string name="tx_version">Versión</string>
+
+    <!-- ***************************************************************************************** -->
+    <!-- ***************************************************************************************** -->
+    <!--    EasterEgg    -->
+    <string name="surpriseEE">Tu curiosidad ha sorprendido a nuestro desarrollador... Esperamos que le agraden las visitas</string>
+</resources>

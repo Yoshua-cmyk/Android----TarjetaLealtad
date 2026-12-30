@@ -1,8 +1,5 @@
 package com.example.miclienteleal.screens
 
-import android.R.attr.icon
-import android.graphics.drawable.Icon
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +18,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Facebook
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Mode
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -38,23 +31,19 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.R
+import com.example.miclienteleal.R
 import com.example.miclienteleal.ui.theme.ThemeMode
-import res.drawable.*
 
 @Preview (showBackground = true)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,7 +108,7 @@ fun ProfileScreen(
                         Spacer(modifier = Modifier.width(4.dp))
 
                         Text(
-                            text = "490 puntos",
+                            text = "490" + " " + stringResource(R.string.usr_points),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -131,7 +120,7 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(30.dp))
 
             Text(
-                text = "Más sobre mí",
+                text = stringResource(R.string.edit_aboutme),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -148,8 +137,8 @@ fun ProfileScreen(
                 Column {
                     AndroidInfoTile(
                         icon = Icons.Default.Email,
-                        title = "Correo electrónico",
-                        value = "micorreo@ejemplo.com",
+                        title = stringResource(R.string.usr_email),
+                        value = "e-mail@mail.com",
                         onClick = { }
                     )
 
@@ -160,7 +149,7 @@ fun ProfileScreen(
 
                     AndroidInfoTile(
                         icon = Icons.Default.Phone,
-                        title = "Teléfono",
+                        title = stringResource(R.string.edit_phonenumber),
                         value = "+52 33 1234 5678",
                         onClick = { }
                     )
@@ -172,7 +161,7 @@ fun ProfileScreen(
 
                     AndroidInfoTile(
                         icon = Icons.Default.CalendarMonth,
-                        title = "Usuario desde",
+                        title = stringResource(R.string.usr_since),
                         value = "10-Sep-2026",
                         onClick = { }
                     )
@@ -182,26 +171,49 @@ fun ProfileScreen(
                     )
                     AndroidInfoTile(
                         icon = Icons.Default.Info,
-                        title = "Sobre mí",
-                        value = "¿Qué te gusta hacer?",
+                        title = stringResource(R.string.edit_aboutme),
+                        value = stringResource(R.string.edit_aboutme),
                         onClick = { }
                     )
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
-                onClick = { onEditProfileClick() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
 
-            ) {
-                Text(text = "Editar Perfil", style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ){
+                OutlinedButton(
+                    onClick = { onEditProfileClick() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+
+                ) {
+                    Text(text = stringResource(R.string.btn_edit), style = MaterialTheme.typography.titleMedium)
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                OutlinedButton(
+                    onClick = { },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+
+                ) {
+                    Text(text = stringResource(R.string.btn_chnpassword), style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
 

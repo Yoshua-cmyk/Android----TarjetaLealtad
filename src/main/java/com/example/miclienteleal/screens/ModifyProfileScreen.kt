@@ -28,18 +28,16 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,10 +51,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.miclienteleal.ui.theme.ThemeMode
+import com.example.miclienteleal.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -69,7 +72,7 @@ fun ModifyProfileScreen(
     onNavBack: () -> Unit = {},
     currentTheme: ThemeMode = ThemeMode.SYSTEM,
     onThemeChange: (ThemeMode) -> Unit = {},
-    onBackClick:() -> Unit,
+    onBackClick:() -> Unit = {},
     birthday: String = "",
     onBirthdayChange: (String) -> Unit = {}
 ) {
@@ -95,6 +98,7 @@ fun ModifyProfileScreen(
         val firstLetterOne = usrFullName.firstOrNull()?.uppercase() ?: ""
         val firstLetterTwo = usrFullLastName.firstOrNull()?.uppercase() ?: ""
         val initials = "$firstLetterOne$firstLetterTwo"
+        val haptic = LocalHapticFeedback.current
 
         Column(
             modifier = Modifier
@@ -138,8 +142,7 @@ fun ModifyProfileScreen(
             Spacer(modifier = Modifier.height(30.dp))
 
             Text(
-                text = "Los cambios siempre son buenos.\n" +
-                        "Agrega o elimina tu información. Todos los campos son necesarios.",
+                text = stringResource(R.string.block1),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -148,188 +151,191 @@ fun ModifyProfileScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             // --- Formulario para modificar la información de contacto ---
-            ElevatedCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            Column {
+                //Nombre y apellidos
+                OutlinedTextField(
+                    value = usrName,
+                    onValueChange = { usrName = it
+                        haptic.performHapticFeedback((HapticFeedbackType.LongPress))},
+                    label = { Text(stringResource(R.string.edit_name)) },
+                    shape = RoundedCornerShape(12.dp),
+                    leadingIcon = {
+                        Icon(Icons.Default.Person, contentDescription = null)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Words),
+                    modifier = Modifier.fillMaxWidth()
                 )
-            ) {
-                Column {
-                    //Nombre y apellidos
+
+                OutlinedTextField(
+                    value = usrLastName,
+                    onValueChange = { usrLastName = it
+                        haptic.performHapticFeedback((HapticFeedbackType.LongPress))},
+                    label = { Text(stringResource(R.string.edit_lastname)) },
+                    shape = RoundedCornerShape(12.dp),
+                    leadingIcon = {
+                        Icon(Icons.Default.Badge, contentDescription = null)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Words),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                //Fecha de nacimiento y selector de fecha
+                var showDatePicker by remember { mutableStateOf(false) }
+                val datePickerState = rememberDatePickerState()
+                Box{
                     OutlinedTextField(
-                        value = usrName,
-                        onValueChange = { usrName = it },
-                        label = { Text("Nombre(s)") },
+                        value = usrBirthday,
+                        onValueChange = { usrBirthday = it },
+                        readOnly = true,
+                        label = { Text(stringResource(R.string.edit_birthday)) },
                         shape = RoundedCornerShape(12.dp),
                         leadingIcon = {
-                            Icon(Icons.Default.Person, contentDescription = null)
+                            Icon(Icons.Default.CalendarMonth, contentDescription = null)
                         },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Text),
                         modifier = Modifier.fillMaxWidth()
                     )
-
-                    OutlinedTextField(
-                        value = usrLastName,
-                        onValueChange = { usrLastName = it },
-                        label = { Text("Apellidos") },
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = {
-                            Icon(Icons.Default.Badge, contentDescription = null)
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                        modifier = Modifier.fillMaxWidth()
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) { showDatePicker = true }
                     )
-
-                    //Fecha de nacimiento y selector de fecha
-                    var showDatePicker by remember { mutableStateOf(false) }
-                    val datePickerState = rememberDatePickerState()
-                    Box{
-                        OutlinedTextField(
-                            value = usrBirthday,
-                            onValueChange = { usrBirthday = it },
-                            readOnly = true,
-                            label = { Text("Fecha de Nacimiento") },
-                            shape = RoundedCornerShape(12.dp),
-                            leadingIcon = {
-                                Icon(Icons.Default.CalendarMonth, contentDescription = null)
-                            },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) { showDatePicker = true }
-                        )
-                    }
-                    if (showDatePicker) {
-                        DatePickerDialog(
-                            onDismissRequest = { showDatePicker = false },
-                            confirmButton = {
-                                TextButton(onClick = {
-                                    datePickerState.selectedDateMillis?.let {millis ->
-                                        val formatter = SimpleDateFormat(
-                                            "dd/MM/yyyy",
-                                            Locale.getDefault()
-                                        ).apply {
-                                            timeZone = TimeZone.getTimeZone("UTC")
-                                        }
+                }
+                if (showDatePicker) {
+                    DatePickerDialog(
+                        onDismissRequest = { showDatePicker = false },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                datePickerState.selectedDateMillis?.let {millis ->
+                                    val formatter = SimpleDateFormat(
+                                        "dd/MM/yyyy",
+                                        Locale.getDefault()
+                                    ).apply {
+                                        timeZone = TimeZone.getTimeZone("UTC")
+                                    }
 //                                        if (formatter.format(Date(millis))) {
 //
 //                                        } else {
-                                            usrBirthday = formatter.format(Date(millis))
+                                    usrBirthday = formatter.format(Date(millis))
 //                                        }
-                                    }
-                                    showDatePicker = false
-                                    }) {
-                                    Text("Aceptar")
                                 }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { showDatePicker = false }) {
-                                    Text("Cancelar")
-                                }
+                                showDatePicker = false
+                            }) {
+                                Text(stringResource(R.string.btn_ok))
                             }
-                        ) {
-                            DatePicker(state = datePickerState)
-                        }
-                    }
-
-                    //Contacto y más
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text("mi_mail@ejemplo.com") },
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = {
-                            Icon(Icons.Default.AlternateEmail, contentDescription = null)
                         },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                        dismissButton = {
+                            TextButton(onClick = { showDatePicker = false }) {
+                                Text(stringResource(R.string.btn_cancel))
+                            }
+                        }
                     ) {
-                        ExposedDropdownMenuBox(expanded = expanded,
-                            onExpandedChange = {expanded = !expanded},
-                            modifier = Modifier.weight(1f)) {
-                            OutlinedTextField(
-                                value = selectedOptionText,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("País") },
-                                shape = RoundedCornerShape(12.dp),
-                                leadingIcon = {
-                                    Icon(Icons.Default.Place, contentDescription = null)
-                                },
-                                trailingIcon = {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                                },
-                                modifier = Modifier
-                                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
-                                    .fillMaxWidth()
-
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        ExposedDropdownMenuBox(expanded = expanded,
-                            onExpandedChange = {expanded = !expanded},
-                            modifier = Modifier.weight(0.6f)) {
-                            OutlinedTextField(
-                                value = selectedOptionText,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text("") },
-                                shape = RoundedCornerShape(12.dp),
-                                trailingIcon = {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                                },
-                                modifier = Modifier
-                                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
-                                    .fillMaxWidth()
-
-                            )
-                        }
+                        DatePicker(state = datePickerState)
                     }
-                    OutlinedTextField(
-                        value = telefono,
-                        onValueChange = { telefono = it },
-                        label = { Text("Teléfono") },
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = {
-                            Icon(Icons.Default.Phone, contentDescription = null)
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    OutlinedTextField(
-                        value = sobreMi,
-                        onValueChange = { sobreMi = it },
-                        label = { Text("Sobre mí") },
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = {
-                            Icon(Icons.Default.Info, contentDescription = null)
-                        },
-                        singleLine = false,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
                 }
 
+                //Contacto y más
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it
+                        haptic.performHapticFeedback((HapticFeedbackType.LongPress))},
+                    label = { Text("e-mail@mail.com") },
+                    shape = RoundedCornerShape(12.dp),
+                    leadingIcon = {
+                        Icon(Icons.Default.AlternateEmail, contentDescription = null)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ExposedDropdownMenuBox(expanded = expanded,
+                        onExpandedChange = {expanded = !expanded},
+                        modifier = Modifier.weight(1f)) {
+                        OutlinedTextField(
+                            value = selectedOptionText,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text(stringResource(R.string.edit_state)) },
+                            shape = RoundedCornerShape(12.dp),
+                            leadingIcon = {
+                                Icon(Icons.Default.Place, contentDescription = null)
+                            },
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                            },
+                            modifier = Modifier
+                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .fillMaxWidth()
+
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    ExposedDropdownMenuBox(expanded = expanded,
+                        onExpandedChange = {expanded = !expanded},
+                        modifier = Modifier.weight(0.6f)) {
+                        OutlinedTextField(
+                            value = selectedOptionText,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Lada") },
+                            shape = RoundedCornerShape(12.dp),
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                            },
+                            modifier = Modifier
+                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .fillMaxWidth()
+
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = telefono,
+                    onValueChange = { telefono = it
+                        haptic.performHapticFeedback((HapticFeedbackType.LongPress))},
+                    label = { Text(stringResource(R.string.edit_phonenumber)) },
+                    shape = RoundedCornerShape(12.dp),
+                    leadingIcon = {
+                        Icon(Icons.Default.Phone, contentDescription = null)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = sobreMi,
+                    onValueChange = { sobreMi = it
+                        haptic.performHapticFeedback((HapticFeedbackType.LongPress))},
+                    label = { Text(stringResource(R.string.edit_aboutme)) },
+                    shape = RoundedCornerShape(12.dp),
+                    leadingIcon = {
+                        Icon(Icons.Default.Info, contentDescription = null)
+                    },
+                    singleLine = false,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
             }
 
             Spacer(modifier = Modifier.height(36.dp))
@@ -339,23 +345,25 @@ fun ModifyProfileScreen(
                     .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button( //Boton regresar
+                //"Back" button
+                OutlinedButton(
                     onClick = { onBackClick() },
                     modifier = Modifier
                         .weight(1f)
                         .height(50.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
 
                 ) {
-                    Text(text = "Regresar", style = MaterialTheme.typography.titleMedium)
+                    Text(text = stringResource(R.string.btn_cancel), style = MaterialTheme.typography.titleMedium)
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Button( //Boton guardar
+                //"Save" button
+                OutlinedButton(
                     onClick = { },
                     modifier = Modifier
                         .weight(1f)
@@ -366,7 +374,7 @@ fun ModifyProfileScreen(
                     )
 
                 ) {
-                    Text(text = "Guardar", style = MaterialTheme.typography.titleMedium)
+                    Text(text = stringResource(R.string.btn_save), style = MaterialTheme.typography.titleMedium)
                 }
             }
         }

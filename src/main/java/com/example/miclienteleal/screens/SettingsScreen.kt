@@ -1,5 +1,6 @@
 package com.example.miclienteleal.screens
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,12 +19,10 @@ import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.RemoveRedEye
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Transcribe
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.AlertDialog
@@ -43,9 +42,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.miclienteleal.changeAppLanguage
 import com.example.miclienteleal.destinations
+import com.example.miclienteleal.R
 import com.example.miclienteleal.ui.theme.ThemeMode
 
 @Preview (showBackground = true)
@@ -55,9 +57,17 @@ fun SettingsScreen(
 
     currentTheme: ThemeMode = ThemeMode.SYSTEM,
     onThemeChange: (ThemeMode) -> Unit = {},
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit = {}
 ) {
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+
+    val activeTag = AppCompatDelegate.getApplicationLocales().toLanguageTags().lowercase()
+    var selectedLanguage by remember(activeTag) {
+        mutableStateOf (if (activeTag.startsWith("en")) "en" else "es"
+        )
+    }
+    val currentLanguage = if (selectedLanguage.startsWith("en")) "English" else "Español"
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -76,7 +86,7 @@ fun SettingsScreen(
 
             //Configuración de perfil
             Text(
-                text = "Perfil",
+                text = stringResource(R.string.sect_profile),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -91,20 +101,8 @@ fun SettingsScreen(
                 Column {
                     AndroidInfoTile(
                         icon = Icons.Default.Person,
-                        title = "Tu perfil",
-                        value = "Que quieres ver en la página Perfil",
-                        onClick = { }
-                    )
-
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
-
-                    AndroidInfoTile(
-                        icon = Icons.Default.AccountBox,
-                        title = "Tu información",
-                        value = "Editar",
+                        title = stringResource(R.string.your_info),
+                        value = stringResource(R.string.info_yourInfo),
                         onClick = {
                             onNavigate(destinations.MODIFY_PROFILE)
                         }
@@ -115,7 +113,7 @@ fun SettingsScreen(
 
             //Configuración de apariencia
             Text(
-                text = "Apariencia",
+                text = stringResource(R.string.sect_appeareance),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -130,13 +128,13 @@ fun SettingsScreen(
                 Column {
                     AndroidInfoTile(
                         icon = Icons.Default.Brush,
-                        title = "Cambiar tema",
+                        title = stringResource(R.string.change_theme),
                         value = when (currentTheme) {
-                            ThemeMode.LIGHT -> "Sonrisa del sol"
-                            ThemeMode.SUNSET -> "Sombra del ocaso"
-                            ThemeMode.DARK -> "Manto de luna"
-                            ThemeMode.SYSTEM -> "Ritmo Natural"
-                            ThemeMode.DYNAMIC -> "Baile del sol"
+                            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                            ThemeMode.SUNSET -> stringResource(R.string.theme_day)
+                            ThemeMode.DARK -> stringResource(R.string.theme_night)
+                            ThemeMode.SYSTEM -> stringResource(R.string.theme_system1)
+                            ThemeMode.DYNAMIC -> stringResource(R.string.theme_system2)
                         },
                         onClick = { showThemeDialog = true }
                     )
@@ -148,15 +146,20 @@ fun SettingsScreen(
 
                     AndroidInfoTile(
                         icon = Icons.Default.Translate,
-                        title = "Cambiar idioma",
-                        value = "Selecciona tu idioma preferido",
-                        onClick = { }
+                        title = stringResource(R.string.change_language),
+                        value = stringResource(R.string.info_language),
+                        onClick = { showLanguageDialog = true }
+                    )
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
 
                     AndroidInfoTile(
                         icon = Icons.Default.Animation,
-                        title = "Animaciones",
-                        value = "Activar o desactivar animaciones",
+                        title = stringResource(R.string.movement),
+                        value = stringResource(R.string.info_movement),
                         onClick = { }
                     )
 
@@ -167,8 +170,8 @@ fun SettingsScreen(
 
                     AndroidInfoTile(
                         icon = Icons.Default.Star,
-                        title = "Indicador o sello",
-                        value = "Selecciona tu sello de visitas",
+                        title = stringResource(R.string.star_seal),
+                        value = stringResource(R.string.info_seal),
                         onClick = { }
                     )
                 }
@@ -184,10 +187,71 @@ fun SettingsScreen(
                     onDismissRequest = { showThemeDialog = false }
                 )
             }
+            if (showLanguageDialog){
+                AlertDialog(
+                    onDismissRequest = { showLanguageDialog = false },
+                    title = { Text(stringResource(R.string.select_language)) },
+                    text = {
+                        Column {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedLanguage = "es"
+                                        changeAppLanguage("es")
+                                        showLanguageDialog = false
+                                    }
+                                    .padding(vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ){
+                                RadioButton(
+                                    selected = selectedLanguage == "es",
+                                    onClick = {
+                                        selectedLanguage = "es"
+                                        changeAppLanguage("es")
+                                        showLanguageDialog = false
+                                    }
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.lang_sp))
+                            }
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedLanguage = "en"
+                                        changeAppLanguage("en")
+                                        showLanguageDialog = false
+                                    }
+                                    .padding(vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ){
+                                RadioButton(
+                                    selected = selectedLanguage=="en",
+                                    onClick = {
+                                        selectedLanguage ="en"
+                                        changeAppLanguage("en")
+                                        showLanguageDialog = false
+                                    }
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.lang_en))
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showLanguageDialog = false}) {
+                            Text("Cancelar")
+                        }
+                    }
+                )
+            }
             Spacer(modifier = Modifier.height(24.dp))
+
             //Configuración de Notificaciones
             Text(
-                text = "Sonidos",
+                text = stringResource(R.string.sect_sounds),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -202,8 +266,8 @@ fun SettingsScreen(
                 Column {
                     AndroidInfoTile(
                         icon = Icons.Default.Notifications,
-                        title = "Notificaciones",
-                        value = "Activar o desactivar notificaciones",
+                        title = stringResource(R.string.notifications),
+                        value = stringResource(R.string.info_noti),
                         onClick = { }
                     )
                 }
@@ -212,7 +276,7 @@ fun SettingsScreen(
 
             //Configuración de accesibilidad
             Text(
-                text = "Accesibilidad",
+                text = stringResource(R.string.sect_accesibility),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -227,8 +291,8 @@ fun SettingsScreen(
                 Column {
                     AndroidInfoTile(
                         icon = Icons.Default.Contrast,
-                        title = "Contraste",
-                        value = "Temas de alto contraste",
+                        title = stringResource(R.string.contrast),
+                        value = stringResource(R.string.info_contrast),
                         onClick = { }
                     )
 
@@ -239,8 +303,8 @@ fun SettingsScreen(
 
                     AndroidInfoTile(
                         icon = Icons.Default.ZoomIn,
-                        title = "Ampliación y zoom",
-                        value = "Activar o desactivar ampliación",
+                        title = stringResource(R.string.zoom),
+                        value = stringResource(R.string.info_zoom),
                         onClick = { }
                     )
 
@@ -251,8 +315,8 @@ fun SettingsScreen(
 
                     AndroidInfoTile(
                         icon = Icons.Default.RemoveRedEye,
-                        title = "Daltonismo",
-                        value = "Temas para personas con daltonismo",
+                        title = stringResource(R.string.daltonism),
+                        value = stringResource(R.string.info_daltonism),
                         onClick = { }
                     )
                 }
@@ -261,7 +325,7 @@ fun SettingsScreen(
 
             //Configuración adicional
             Text(
-                text = "Otros",
+                text = stringResource(R.string.sect_more),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -276,9 +340,11 @@ fun SettingsScreen(
                 Column {
                     AndroidInfoTile(
                         icon = Icons.Default.Info,
-                        title = "Información",
-                        value = "Conoce más sobre esta app",
-                        onClick = { }
+                        title = stringResource(R.string.more_info),
+                        value = stringResource(R.string.info_more_info),
+                        onClick = {
+                            onNavigate(destinations.ABOUT)
+                        }
                     )
                 }
             }
@@ -299,33 +365,33 @@ fun ThemeSelectionDialog(
         onDismissRequest = onDismissRequest,
         title = {
             Text(
-                text = "Usar el tema:",
+                text = stringResource(R.string.select_theme) + ":",
                 style = MaterialTheme.typography.titleLarge)
         },
         text = {
             Column{
                 ThemeOptionRow(
-                    text = "Sonrisa del sol (claro)",
+                    text = stringResource(R.string.theme_light),
                     selected = tempTheme == ThemeMode.LIGHT,
                     onClick = { tempTheme = ThemeMode.LIGHT }
                 )
                 ThemeOptionRow(
-                    text = "Sombra del ocaso (atardecer)",
+                    text = stringResource(R.string.theme_day),
                     selected = tempTheme == ThemeMode.SUNSET,
                     onClick = { tempTheme = ThemeMode.SUNSET }
                 )
                 ThemeOptionRow(
-                    text = "Manto de luna (Oscuro)",
+                    text = stringResource(R.string.theme_night),
                     selected = tempTheme == ThemeMode.DARK,
                     onClick = { tempTheme = ThemeMode.DARK }
                 )
                 ThemeOptionRow(
-                    text = "Ritmo Natural (Del sistema)",
+                    text = stringResource(R.string.theme_system1),
                     selected = tempTheme == ThemeMode.SYSTEM,
                     onClick = { tempTheme = ThemeMode.SYSTEM }
                 )
                 ThemeOptionRow(
-                    text = "Baile del sol (Dinámico)",
+                    text = stringResource(R.string.theme_system2),
                     selected = tempTheme == ThemeMode.DYNAMIC,
                     onClick = { tempTheme = ThemeMode.DYNAMIC }
                 )
@@ -338,12 +404,12 @@ fun ThemeSelectionDialog(
                     onDismissRequest()
                 }
             ) {
-                Text("Aplicar")
+                Text(stringResource(R.string.btn_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismissRequest) {
-                Text("Cancelar")
+                Text(stringResource(R.string.btn_cancel1))
             }
         }
     )

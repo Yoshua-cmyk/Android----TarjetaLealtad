@@ -7,6 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,17 +16,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Person2
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -44,12 +48,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
+import androidx.core.os.LocaleListCompat
 import com.example.miclienteleal.screens.FeedbackScreen
 import com.example.miclienteleal.screens.HomeScreen
 import com.example.miclienteleal.screens.ProfileScreen
@@ -57,15 +61,23 @@ import com.example.miclienteleal.screens.SettingsScreen
 import com.example.miclienteleal.screens.LoginScreen
 import com.example.miclienteleal.screens.MapScreen
 import com.example.miclienteleal.ui.theme.MiClienteLealTheme
-import com.example.miclienteleal.ui.theme.ThemeMode
-import com.example.miclienteleal.ThemePreferences
 import com.example.miclienteleal.screens.ModifyProfileScreen
+import com.example.miclienteleal.R
+import com.example.miclienteleal.screens.AboutScreen
+import com.example.miclienteleal.screens.EasterScreen
+import com.example.miclienteleal.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val currentLocales = AppCompatDelegate.getApplicationLocales()
+        if (currentLocales.isEmpty) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("es"))
+        }
+
         setContent {
             val context = LocalContext.current
             val themePreferences = remember { ThemePreferences(context) }
@@ -89,6 +101,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+//Objetos (pantallas)
 object destinations {
     const val HOME = "HomeScreen"
     const val PROFILE = "ProfileScreen"
@@ -97,6 +110,14 @@ object destinations {
     const val FEEDBACK = "CommentsScreen"
     const val LOGIN = "LoginScreen"
     const val MAPS = "MapScreen"
+    const val ABOUT = "AboutScreen"
+    const val EASTER = "EasterScreen"
+}
+
+
+fun changeAppLanguage(languageCode: String) {
+    val localeList = LocaleListCompat.forLanguageTags(languageCode)
+    AppCompatDelegate.setApplicationLocales(localeList)
 }
 @Preview
 @Composable
@@ -105,18 +126,18 @@ fun AppResponsive(
     onThemeChange: (ThemeMode) -> Unit = {},
     onNavigate: (String) -> Unit = {}
 ) {
-    var screenHistory by rememberSaveable { mutableStateOf(listOf(destinations.HOME))}
+    var screenHistory by rememberSaveable { mutableStateOf(listOf(destinations.HOME)) }
     var currentScreen = screenHistory.lastOrNull() ?: destinations.HOME
 
     //Función avanzar historial
-    val navigateTo: (String) -> Unit = {newDestination ->
+    val navigateTo: (String) -> Unit = { newDestination ->
         if (screenHistory.lastOrNull() != newDestination) {
             screenHistory = screenHistory + newDestination
         }
     }
 
     //Función ir atrás
-    val goBack:() -> Unit = {
+    val goBack: () -> Unit = {
         if (screenHistory.size > 1) {
             screenHistory = screenHistory.dropLast(1)
         }
@@ -126,25 +147,50 @@ fun AppResponsive(
     }
 
     val adaptiveInfo = LocalConfiguration.current
-    val isTabletOrWideScreen = adaptiveInfo.orientation == Configuration.ORIENTATION_LANDSCAPE || adaptiveInfo.screenWidthDp >= 600
+    val isTabletOrWideScreen =
+        adaptiveInfo.orientation == Configuration.ORIENTATION_LANDSCAPE || adaptiveInfo.screenWidthDp >= 600
+
+    if (currentScreen == destinations.EASTER){
+        MainContent(
+            currentScreen = currentScreen,
+            currentTheme = currentTheme,
+            onThemeChange = onThemeChange,
+            onNavigate = { destinations ->
+                if (screenHistory.lastOrNull() != destinations) {
+                    screenHistory = screenHistory + destinations
+                }
+            },
+            onBackClick = {
+                if (screenHistory.size > 1) {
+                    screenHistory = screenHistory.dropLast(1)
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+        return
+    }
 
     if (isTabletOrWideScreen) {
+        //*****************************************************************************************
+        //*****************************************************************************************
         //Vista Horizontal, Tablet
         @OptIn(ExperimentalMaterial3Api::class)
         val topBarTitle = when (currentScreen) {
-            destinations.HOME -> "Inicio"
-            destinations.MAPS -> "Mapa"
-            destinations.LOGIN -> "Iniciar sesión o Registrarte"
-            destinations.PROFILE -> "Mi Cueta"
-            destinations.FEEDBACK -> "Enviar comentarios"
-            destinations.SETTINGS-> "Configuración"
+            destinations.HOME -> stringResource(R.string.title_home)
+            destinations.LOGIN -> stringResource(R.string.title_Login)
+            destinations.PROFILE -> stringResource(R.string.title_profile)
+            destinations.MODIFY_PROFILE -> stringResource(R.string.title_EditProf)
+            destinations.FEEDBACK -> stringResource(R.string.title_feedback)
+            destinations.SETTINGS -> stringResource(R.string.title_settings)
+            destinations.MAPS -> stringResource(R.string.title_map)
+            destinations.ABOUT -> stringResource(R.string.title_about)
             else -> ""
         }
         PermanentNavigationDrawer(
             drawerContent = {
-                PermanentDrawerSheet (
+                PermanentDrawerSheet(
                     modifier = Modifier.width(240.dp)
-                ){
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -152,47 +198,78 @@ fun AppResponsive(
                     ) {
                         Column {
                             NavigationDrawerItem(
-                                icon = { Icon(Icons.Default.Home, contentDescription = "Principal") },
-                                label = { Text("Inicio") },
+                                icon = {
+                                    Icon(
+                                        Icons.Default.Home,
+                                        contentDescription = stringResource(R.string.btn_home)
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.btn_home)) },
                                 selected = currentScreen == "home",
-                                onClick = { if(currentScreen != destinations.HOME) {
-                                    screenHistory = screenHistory + destinations.HOME
-                                } }
+                                onClick = {
+                                    if (currentScreen != destinations.HOME) {
+                                        screenHistory = screenHistory + destinations.HOME
+                                    }
+                                }
                             )
                             NavigationDrawerItem(
-                                icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Mi cuenta") },
-                                label = { Text("Mi Cuenta") },
+                                icon = {
+                                    Icon(
+                                        Icons.Default.Person2,
+                                        contentDescription = stringResource(R.string.btn_account)
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.btn_account)) },
                                 selected = currentScreen == "profile",
-                                onClick = { if(currentScreen != destinations.PROFILE) {
-                                    screenHistory = screenHistory + destinations.PROFILE
-                                } }
+                                onClick = {
+                                    if (currentScreen != destinations.PROFILE) {
+                                        screenHistory = screenHistory + destinations.PROFILE
+                                    }
+                                }
                             )
                             NavigationDrawerItem(
-                                icon = {Icon(Icons.Default.LocationOn, contentDescription = "Mapa")},
-                                label = { Text("Mapa")},
+                                icon = {
+                                    Icon(
+                                        Icons.Default.LocationOn,
+                                        contentDescription = stringResource(R.string.btn_map)
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.btn_map)) },
                                 selected = currentScreen == "maps",
-                                onClick = { if(currentScreen != destinations.MAPS) {
-                                    screenHistory = screenHistory + destinations.MAPS
-                                } }
+                                onClick = {
+                                    if (currentScreen != destinations.MAPS) {
+                                        screenHistory = screenHistory + destinations.MAPS
+                                    }
+                                }
                             )
                         }
                         Spacer(modifier = Modifier.weight(1F))
                         NavigationDrawerItem(
-                            icon = {Icon(Icons.Default.MailOutline, contentDescription = "Enviar comentarios")},
-                            label = { Text("Comentarios")},
+                            icon = {
+                                Icon(
+                                    Icons.Default.MailOutline,
+                                    contentDescription = stringResource(R.string.btn_feedback)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.btn_feedback)) },
                             selected = currentScreen == "feedback",
                             onClick = {
-                                if(currentScreen != destinations.FEEDBACK) {
+                                if (currentScreen != destinations.FEEDBACK) {
                                     screenHistory = screenHistory + destinations.FEEDBACK
                                 }
                             }
                         )
                         NavigationDrawerItem(
-                            icon = { Icon(Icons.Default.Settings, contentDescription = "Configuración") },
-                            label = { Text("Configuración") },
+                            icon = {
+                                Icon(
+                                    Icons.Default.Settings,
+                                    contentDescription = stringResource(R.string.btn_settings)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.btn_settings)) },
                             selected = currentScreen == "settings",
                             onClick = {
-                                if(currentScreen != destinations.SETTINGS) {
+                                if (currentScreen != destinations.SETTINGS) {
                                     screenHistory = screenHistory + destinations.SETTINGS
                                 }
                             }
@@ -200,15 +277,15 @@ fun AppResponsive(
                     }
                 }
             }
-        ){
+        ) {
             Scaffold(
                 topBar = {
                     @OptIn(ExperimentalMaterial3Api::class)
                     TopAppBar(
-                        title = {Text(text = topBarTitle)}
+                        title = { Text(text = topBarTitle) }
                     )
                 }
-            ) {innerPadding ->
+            ) { innerPadding ->
                 MainContent(
                     currentScreen = currentScreen,
                     currentTheme = currentTheme,
@@ -227,35 +304,59 @@ fun AppResponsive(
                 )
             }
         }
+    //*****************************************************************************************
+    //*****************************************************************************************
     } else {
         //Vista vertical
         var showMenu by remember { mutableStateOf(false) }
         Scaffold(
             topBar = {
                 val topBarTitle = when (currentScreen) {
-                    destinations.HOME -> "Inicio"
-                    destinations.LOGIN -> "Iniciar sesión o Registrarte"
-                    destinations.PROFILE -> "Mi Cuenta"
-                    destinations.MODIFY_PROFILE -> "Editar Perfil"
-                    destinations.FEEDBACK -> "Comentarios"
-                    destinations.SETTINGS -> "Ajustes"
-                    destinations.MAPS -> "Mapa"
+                    destinations.HOME -> stringResource(R.string.title_home)
+                    destinations.LOGIN -> stringResource(R.string.title_Login)
+                    destinations.PROFILE -> stringResource(R.string.title_profile)
+                    destinations.MODIFY_PROFILE -> stringResource(R.string.title_EditProf)
+                    destinations.FEEDBACK -> stringResource(R.string.title_feedback)
+                    destinations.SETTINGS -> stringResource(R.string.title_settings)
+                    destinations.MAPS -> stringResource(R.string.title_map)
+                    destinations.ABOUT -> stringResource(R.string.title_about)
                     else -> ""
                 }
+
+                //Barra superior (Top Bar)
                 @OptIn(ExperimentalMaterial3Api::class)
                 TopAppBar(
-                    title = { Text(text = topBarTitle) },
+                    title = {
+                        Text(text = topBarTitle)
+                    },
+                    navigationIcon = {
+                        if (screenHistory.size > 1) {
+                            IconButton(
+                                onClick = {
+                                    if (screenHistory.size > 1) {
+                                        screenHistory = screenHistory.dropLast(1)
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.btn_cancel)
+                                )
+                            }
+                        }
+
+                    },
                     actions = {
                         IconButton(onClick = { showMenu = !showMenu }) {
                             Icon(
                                 imageVector = Icons.Default.MoreVert,
-                                contentDescription = "Ver más"
+                                contentDescription = stringResource(R.string.btn_viewmore)
                             )
                         }
 
                         DropdownMenu(
                             expanded = showMenu,
-                            onDismissRequest = { showMenu = false}
+                            onDismissRequest = { showMenu = false }
                         ) {
                             DropdownMenuItem(
                                 leadingIcon = {
@@ -264,14 +365,19 @@ fun AppResponsive(
                                         contentDescription = null
                                     )
                                 },
-                                text = { Text("Envia tus comentarios") },
+                                text = { Text(stringResource(R.string.btn_feedback)) },
                                 onClick = {
-                                    showMenu = false
-                                    if(currentScreen != destinations.FEEDBACK) {
+                                    if (currentScreen != destinations.FEEDBACK) {
                                         screenHistory = screenHistory + destinations.FEEDBACK
                                     }
+                                    showMenu = false
                                 }
                             )
+                            HorizontalDivider(
+                                thickness = 1.dp,
+                                color = Color.LightGray
+                            )
+
                             DropdownMenuItem(
                                 leadingIcon = {
                                     Icon(
@@ -279,11 +385,12 @@ fun AppResponsive(
                                         contentDescription = null
                                     )
                                 },
-                                text = { Text("Ajustes") },
+                                text = { Text(stringResource(R.string.btn_settings)) },
                                 onClick = {
-                                    if(currentScreen != destinations.SETTINGS) {
+                                    if (currentScreen != destinations.SETTINGS) {
                                         screenHistory = screenHistory + destinations.SETTINGS
                                     }
+                                    showMenu = false
                                 }
                             )
 
@@ -291,34 +398,41 @@ fun AppResponsive(
                     }
                 )
             },
+
+            //Barra inferior (navBar)
             bottomBar = {
-                NavigationBar{
+                NavigationBar {
                     NavigationBarItem(
                         selected = currentScreen == destinations.HOME,
                         onClick = {
-                            if(currentScreen != destinations.HOME) {
+                            if (currentScreen != destinations.HOME) {
                                 screenHistory = screenHistory + destinations.HOME
                             }
                         },
-                        icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
-                        label = { Text("Inicio") }
+                        icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.btn_home)) },
+                        label = { Text(stringResource(R.string.btn_home)) }
                     )
                     NavigationBarItem(
                         selected = currentScreen == destinations.PROFILE || currentScreen == destinations.MODIFY_PROFILE,
                         onClick = {
-                            if(currentScreen != destinations.PROFILE) {
+                            if (currentScreen != destinations.PROFILE) {
                                 screenHistory = screenHistory + destinations.PROFILE
                             }
                         },
-                        icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Mi cuenta") },
-                        label = { Text("Mi Cuenta") }
+                        icon = {
+                            Icon(
+                                Icons.Default.Person,
+                                contentDescription = stringResource(R.string.btn_account)
+                            )
+                        },
+                        label = { Text(stringResource(R.string.btn_account)) }
                     )
                     NavigationBarItem(
-                        icon = {Icon(Icons.Default.LocationOn, contentDescription = "Mapa")},
-                        label = { Text("Mapa")},
+                        icon = { Icon(Icons.Default.LocationOn, contentDescription = stringResource(R.string.btn_map)) },
+                        label = { Text(stringResource(R.string.btn_map)) },
                         selected = currentScreen == destinations.MAPS,
                         onClick = {
-                            if(currentScreen != destinations.MAPS) {
+                            if (currentScreen != destinations.MAPS) {
                                 screenHistory = screenHistory + destinations.MAPS
                             }
                         }
@@ -331,8 +445,8 @@ fun AppResponsive(
                 currentTheme = currentTheme,
                 onThemeChange = onThemeChange,
                 onNavigate = { destinations ->
-                    if(screenHistory.lastOrNull() != destinations) {
-                        screenHistory=screenHistory+destinations
+                    if (screenHistory.lastOrNull() != destinations) {
+                        screenHistory = screenHistory + destinations
                     }
                 },
                 onBackClick = {
@@ -346,35 +460,47 @@ fun AppResponsive(
     }
 }
 
+//------------------------------------------------------------------------------//
 @Composable
-fun MainContent (
+fun MainContent(
     currentScreen: String,
     currentTheme: ThemeMode,
     usrBirthday: String = "",
     onBirthdayChange: (String) -> Unit = {},
     onThemeChange: (ThemeMode) -> Unit = {},
     onNavigate: (String) -> Unit = {},
-    onBackClick:() -> Unit = {},
-    modifier: Modifier = Modifier) {
+    onBackClick: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
 
     Box(modifier = modifier.fillMaxSize()) {
         when (currentScreen) {
             destinations.HOME -> HomeScreen()
             destinations.PROFILE -> ProfileScreen(
-                onEditProfileClick = { onNavigate(destinations.MODIFY_PROFILE)
+                onEditProfileClick = {
+                    onNavigate(destinations.MODIFY_PROFILE)
                 })
+
             destinations.MODIFY_PROFILE -> ModifyProfileScreen(
                 onBackClick = onBackClick,
                 birthday = usrBirthday,
                 onBirthdayChange = onBirthdayChange
             )
+
             destinations.SETTINGS -> SettingsScreen(
                 currentTheme,
                 onThemeChange,
-                onNavigate = onNavigate)
+                onNavigate = onNavigate
+            )
+
             destinations.FEEDBACK -> FeedbackScreen()
             destinations.LOGIN -> LoginScreen()
             destinations.MAPS -> MapScreen()
+            destinations.ABOUT -> AboutScreen(
+                onNormalClick = {},
+                onUnlockEaster = { onNavigate(destinations.EASTER) }
+            )
+            destinations.EASTER -> EasterScreen(onBackClick = onBackClick)
         }
     }
 }
